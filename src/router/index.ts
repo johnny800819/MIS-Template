@@ -26,6 +26,12 @@ const routes: Array<RouteRecordRaw> = [
         // meta.requiresAuth: 標記此路由需要登入才能訪問 (由 auth.guard.ts 處理)
         meta: { title: '儀表板', requiresAuth: true },
       },
+      {
+        path: 'system/user',
+        name: 'UserManagement',
+        component: () => import('@/views/system/UserManagement.vue'),
+        meta: { title: '使用者管理', requiresAuth: true },
+      },
       // 可以在此處新增更多子路由
     ],
   },

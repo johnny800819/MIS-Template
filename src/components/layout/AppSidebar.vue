@@ -6,14 +6,14 @@
         <template #title>儀表板</template>
       </el-menu-item>
 
-      <el-sub-menu index="system">
+      <el-sub-menu index="/system">
         <template #title>
           <el-icon><Setting /></el-icon>
           <span>系統管理</span>
         </template>
-        <el-menu-item index="/system/users">使用者管理</el-menu-item>
-        <el-menu-item index="/system/roles">角色管理</el-menu-item>
-        <el-menu-item index="/system/permissions">權限管理</el-menu-item>
+        <el-menu-item index="/system/user">使用者管理</el-menu-item>
+        <el-menu-item index="/system/role">角色管理</el-menu-item>
+        <el-menu-item index="/system/permission">權限管理</el-menu-item>
       </el-sub-menu>
 
       <el-sub-menu index="data">
@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { HomeFilled, Setting, Document, DataAnalysis, Tools, Timer } from '@element-plus/icons-vue'
+import { HomeFilled, Setting, Document, DataAnalysis, Tools } from '@element-plus/icons-vue'
 
 defineProps<{
   collapsed: boolean

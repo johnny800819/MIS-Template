@@ -52,6 +52,7 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/modules/user'
+import { userApi } from '@/api/modules/user'
 import type { LoginForm } from '@/models/user'
 import type { FormInstance, FormRules } from 'element-plus'
 
@@ -79,6 +80,9 @@ const rules: FormRules = {
 /**
  * 處理登入邏輯
  */
+/**
+ * 處理登入邏輯
+ */
 const handleLogin = async () => {
   if (!loginFormRef.value) return
 
@@ -88,31 +92,21 @@ const handleLogin = async () => {
 
     loading.value = true
     try {
-      // 2. 模擬 API 呼叫 (實際專案中應呼叫後端 API)
-      // const res = await authApi.login(loginForm)
-
-      // 模擬延遲
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      // 模擬後端返回的資料
-      const mockToken = 'mock-token-' + Date.now()
-      const mockUser = {
-        id: 1,
-        username: loginForm.username,
-        email: `${loginForm.username}@example.com`,
-        avatar: 'https://via.placeholder.com/100',
-        role: 'admin',
-      }
+      // 2. 呼叫登入 API
+      const res = await userApi.login(loginForm)
 
       // 3. 更新 Store 狀態
-      userStore.login(mockToken, mockUser)
+      // 注意: 這裡假設 API 返回結構為 { data: { token, user } }
+      // 如果您的 API 結構不同,請在此調整
+      userStore.login(res.data.token, res.data.user, loginForm.remember)
       
       ElMessage.success('登入成功')
       
       // 4. 跳轉頁面
-      router.push('/dashboard')
-    } catch (error) {
-      ElMessage.error('登入失敗,請檢查帳號密碼')
+      const redirect = router.currentRoute.value.query.redirect as string
+      router.push(redirect || '/dashboard')
+    } catch (error: any) {
+      ElMessage.error(error.message || '登入失敗,請檢查帳號密碼')
     } finally {
       loading.value = false
     }

@@ -3,21 +3,29 @@ class Storage {
   /**
    * 設定 localStorage
    */
-  set(key: string, value: unknown): void {
+  /**
+   * 設定 storage
+   * @param key 鍵
+   * @param value 值
+   * @param type 儲存類型 'localStorage' | 'sessionStorage' (預設 localStorage)
+   */
+  set(key: string, value: unknown, type: 'localStorage' | 'sessionStorage' = 'localStorage'): void {
     try {
       const data = JSON.stringify(value)
-      localStorage.setItem(key, data)
+      window[type].setItem(key, data)
     } catch (error) {
       console.error('Storage set error:', error)
     }
   }
 
   /**
-   * 獲取 localStorage
+   * 獲取 storage
+   * @param key 鍵
+   * @param type 儲存類型 'localStorage' | 'sessionStorage' (預設 localStorage)
    */
-  get<T>(key: string): T | null {
+  get<T>(key: string, type: 'localStorage' | 'sessionStorage' = 'localStorage'): T | null {
     try {
-      const data = localStorage.getItem(key)
+      const data = window[type].getItem(key)
       if (data) {
         return JSON.parse(data) as T
       }
@@ -29,17 +37,20 @@ class Storage {
   }
 
   /**
-   * 移除 localStorage
+   * 移除 storage
+   * @param key 鍵
+   * @param type 儲存類型 'localStorage' | 'sessionStorage' (預設 localStorage)
    */
-  remove(key: string): void {
-    localStorage.removeItem(key)
+  remove(key: string, type: 'localStorage' | 'sessionStorage' = 'localStorage'): void {
+    window[type].removeItem(key)
   }
 
   /**
-   * 清空 localStorage
+   * 清空 storage
+   * @param type 儲存類型 'localStorage' | 'sessionStorage' (預設 localStorage)
    */
-  clear(): void {
-    localStorage.clear()
+  clear(type: 'localStorage' | 'sessionStorage' = 'localStorage'): void {
+    window[type].clear()
   }
 }
 

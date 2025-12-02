@@ -10,9 +10,9 @@ import type { User } from '@/models/user'
  */
 export const useUserStore = defineStore('user', () => {
   // State (使用 ref 定義狀態)
-  // 從 localStorage 初始化,確保重新整理後狀態不丟失
-  const token = ref<string>(storage.get('token') || '')
-  const userInfo = ref<User | null>(storage.get('userInfo') || null)
+  // 初始化時優先從 localStorage 讀取 (記住我), 其次從 sessionStorage 讀取 (本次會話)
+  const token = ref<string>(storage.get('token', 'localStorage') || storage.get('token', 'sessionStorage') || '')
+  const userInfo = ref<User | null>(storage.get('userInfo', 'localStorage') || storage.get('userInfo', 'sessionStorage') || null)
 
   // Getters (使用 computed 定義計算屬性)
   const isLoggedIn = computed(() => !!token.value)
@@ -22,43 +22,32 @@ export const useUserStore = defineStore('user', () => {
   // Actions (使用普通函數定義操作)
 
   /**
-   * 設定 Token
-   * @param newToken 新的 token
-   */
-  function setToken(newToken: string) {
-    token.value = newToken
-    storage.set('token', newToken)
-  }
-
-  /**
-   * 設定使用者資訊
-   * @param info 使用者物件
-   */
-  function setUserInfo(info: User) {
-    userInfo.value = info
-    storage.set('userInfo', info)
-  }
-
-  /**
    * 登入成功處理
    * @param loginToken 後端返回的 token
    * @param user 後端返回的使用者資訊
+   * @param remember 是否記住我
    */
-  function login(loginToken: string, user: User) {
-    setToken(loginToken)
-    setUserInfo(user)
+  function login(loginToken: string, user: User, remember: boolean = false) {
+    token.value = loginToken
+    userInfo.value = user
+
+    const type = remember ? 'localStorage' : 'sessionStorage'
+    storage.set('token', loginToken, type)
+    storage.set('userInfo', user, type)
   }
 
   /**
    * 登出處理
-   * 清除狀態和 localStorage
+   * 清除狀態和 storage (同時清除 local 和 session 以防萬一)
    */
   function logout() {
     token.value = ''
     userInfo.value = null
 
-    storage.remove('token')
-    storage.remove('userInfo')
+    storage.remove('token', 'localStorage')
+    storage.remove('userInfo', 'localStorage')
+    storage.remove('token', 'sessionStorage')
+    storage.remove('userInfo', 'sessionStorage')
   }
 
   return {
@@ -70,8 +59,6 @@ export const useUserStore = defineStore('user', () => {
     username,
     avatar,
     // Actions
-    setToken,
-    setUserInfo,
     login,
     logout,
   }
